@@ -1,5 +1,5 @@
 <template>
-    <button class="retro-button" :class="{ 'is-rainbow': isRainbow }" :style="style" @click="onCLick">
+    <button class="retro-button" :class="{ 'is-rainbow': isRainbow, 'is-dark': isDark }" :style="style" @click="onCLick">
         <span class="retro-button__label"><slot /></span>
     </button>
 </template>
@@ -52,6 +52,8 @@ const style = computed(() => {
     }
 })
 
+const isDark = computed(() => props.color === ColorPalette.Dark)
+
 </script>
 
 <style scoped>
@@ -62,7 +64,8 @@ const style = computed(() => {
     font-weight: 400;
     font-family: var(--font-special);
     font-size: 1.25rem;
-    z-index: 1000;
+    z-index: 0;
+    position: relative;
     height: 3rem;
     width: 10rem;
     cursor: pointer;
@@ -88,6 +91,26 @@ const style = computed(() => {
         #119da4
     );
     background-size: 300% 100%;
+}
+
+/* Gradient border for Dark button on click.
+   Layer 1: solid dark fill clipped to padding-box (covers interior).
+   Layer 2: rainbow gradient clipped to border-box (shows only in border area).
+   border-color: transparent lets the background show through the border. */
+.retro-button.is-dark.is-rainbow {
+    border-color: transparent !important;
+    background-image:
+        linear-gradient(#16141c, #16141c),
+        linear-gradient(90deg, #b574f2, #119da4, #b5f44a, #f4d35e, #ca054d, #b574f2, #119da4);
+    background-clip: padding-box, border-box;
+    background-origin: padding-box, border-box;
+    background-size: auto, 300% 100%;
+    animation: rainbow-border 1.5s ease-out forwards;
+}
+
+@keyframes rainbow-border {
+    0%   { background-position: 0 0, 0% 0%; }
+    100% { background-position: 0 0, 100% 0%; }
 }
 
 @keyframes vibrate {
