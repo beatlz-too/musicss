@@ -20,7 +20,7 @@ import { NOTE_FREQS } from './composables/useChime';
     </RetroCard>
   </div>
 
-  <div class="mt-3">
+  <div class="mt-4">
     <retro-button :note="NOTE_FREQS.B" >Primary</retro-button>
     <retro-button class="ms-2" :color="ColorPalette.Dark"      :note="NOTE_FREQS.Cs">Dark</retro-button>
     <retro-button class="ms-2" :color="ColorPalette.Light"     :note="NOTE_FREQS.Ds">Light</retro-button>
@@ -30,7 +30,7 @@ import { NOTE_FREQS } from './composables/useChime';
     <retro-button class="ms-2" :color="ColorPalette.Warning"   :note="NOTE_FREQS.As">Warning</retro-button>
   </div>
 
-  <div class="mt-3">
+  <div class="mt-2">
     <retro-button :size="Sizes.SM" :note="NOTE_FREQS.B * 2">Primary</retro-button>
     <retro-button class="ms-2" :size="Sizes.SM" :note="NOTE_FREQS.Cs * 2" :color="ColorPalette.Dark">Dark</retro-button>
     <retro-button class="ms-2" :size="Sizes.SM" :note="NOTE_FREQS.Ds * 2" :color="ColorPalette.Light">Light</retro-button>
@@ -38,6 +38,13 @@ import { NOTE_FREQS } from './composables/useChime';
     <retro-button class="ms-2" :size="Sizes.SM" :note="NOTE_FREQS.Fs * 2" :color="ColorPalette.Success">Success</retro-button>
     <retro-button class="ms-2" :size="Sizes.SM" :note="NOTE_FREQS.Gs * 2" :color="ColorPalette.Danger">Danger</retro-button>
     <retro-button class="ms-2" :size="Sizes.SM" :note="NOTE_FREQS.As * 2" :color="ColorPalette.Warning">Warning</retro-button>
+  </div>
+
+  <div class="mt-5">
+    <h1>This is a heading</h1>
+    <p>
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis <a href="https://chronomancer.app">nostrud exercitation ullamco</a> laboris nisi ut aliquip ex ea commodo consequat.
+    </p>
   </div>
 </template>
 

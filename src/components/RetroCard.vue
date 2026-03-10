@@ -5,21 +5,36 @@
                 <slot name="title" />
             </div>
 
-            <div v-if="props.topic">
-                <bouncy-text
-                    :style="{
-                        fontSize: '1rem',
-                        fontFamily: 'var(--font-main)'
-                    }"
-                    :drift="3"
-                    :colors="['#CA054D', '#dccfec', '#464d77', '#7ddf64', '#f39c6b',]"
-                >
-                    {{ props.topic }}
-                </bouncy-text>
-            </div>
+            <div class="retro-card-content">
+                <div v-if="props.topic" style="grid-column: 1 / 3;">
+                    <bouncy-text
+                        :style="{
+                            fontSize: '1rem',
+                            fontFamily: 'var(--font-main)'
+                        }"
+                        :drift="3"
+                        :colors="['#CA054D', '#dccfec', '#464d77', '#7ddf64', '#f39c6b',]"
+                    >
+                        {{ props.topic }}
+                    </bouncy-text>
+                </div>
 
-            <div>
-                <slot name="body"/>
+                <div style="align-content: center; grid-column: 1 / 3; grid-row: 2 / 5;">
+                    <slot name="body"/>
+                </div>
+
+                
+                <retro-button style="grid-column: 1/2; grid-row: 5/6;" :size="Sizes.SM" :color="ColorPalette.Primary">
+                    Call to action
+                </retro-button>
+
+                <retro-button style="grid-column: 2/3; grid-row: 5/6;" class="ms-3" :size="Sizes.SM" :color="ColorPalette.Dark">
+                    Secondary action
+                </retro-button>
+
+                <div>
+                    <slot name="footer"/>
+                </div>
             </div>
         </div>
     </div>
@@ -27,7 +42,9 @@
     
 
 <script setup lang="ts">
+import { ColorPalette, Sizes } from '@/config';
 import BouncyText from './BouncyText.vue';
+import RetroButton from './RetroButton.vue';
 
 const props = defineProps<{ topic?: string }>()
 </script>
@@ -35,12 +52,10 @@ const props = defineProps<{ topic?: string }>()
 <style scoped>
 .retro-card-container {
     position: relative;
-    height: 13.5rem;
     width: 24rem;
 }
 
 .retro-card {
-    position: absolute;
     background: var(--color-dark);
     color: var(--color-light);
     border-radius: 0.5rem;
@@ -48,12 +63,17 @@ const props = defineProps<{ topic?: string }>()
     font-weight: 400;
     font-size: 0.75rem;
     z-index: 1000;
-    height: 100%;
     width: 100%;
 }
 
 .retro-card > * {
-    padding: 0.75rem;
+    padding: 1rem;
+}
+
+.retro-card-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(5, 1fr);
 }
 
 .retro-title {

@@ -11,8 +11,24 @@ body {
   color: #d6ffe1;
 }
 
+body::selection {
+  background-color: var(--color-danger);
+}
+
 p {
   font-size: 1.25rem;
+}
+
+a {
+  color: var(--color-warning);
+}
+
+a:visited {
+  color: var(--color-primary);
+}
+
+a::selection {
+  background-color: var(--color-secondary);
 }
 
 .font-special {
@@ -21,4 +37,13 @@ p {
 
 .font-main {
   font-family: var(--font-main);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-special);
+  color: var(--color-primary);
+}
+
+h1::selection, h2::selection, h3::selection, h4::selection, h5::selection, h6::selection {
+  background-color: var(--color-warning);
 }
