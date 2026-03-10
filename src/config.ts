@@ -1,0 +1,9 @@
+export enum ColorPalette {
+    Dark = "#16141c",
+    Light = "#dbdbdb",
+    Primary = "#b574f2",
+    Secondary = "#119da4",
+    Success = "#b5f44a",
+    Danger = "#ca054d",
+    Warning = "#f4d35e",
+}

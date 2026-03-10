@@ -1,0 +1,24 @@
+@import url('./variables.css');
+@import 'bootstrap/dist/css/bootstrap-utilities.min.css';
+@import url('https://fonts.googleapis.com/css2?family=Jersey+25&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+body {
+  background: #111;
+  padding: 50px;
+  font-family: "Space Mono", monospace;
+  font-weight: 400;
+  color: #d6ffe1;
+}
+
+p {
+  font-size: 1.25rem;
+}
+
+.font-special {
+  font-family: var(--font-special);
+}
+
+.font-main {
+  font-family: var(--font-main);
+}

@@ -1,0 +1,87 @@
+<template>
+    <div class="bouncy-container" :style="{ minHeight: props.style?.fontSize }">
+        <div class="bouncy" :style="props.style">
+            <slot />
+        </div>
+        <div 
+            v-for="(color, key) in props.colors"
+            class="bouncy"
+            :ref="getBouncyKey(key.toString())"
+            :style="{
+                ...props.style,
+                color,
+                margin: `${animationValues[key]![1]}px ${animationValues[key]![0]}px`
+            }"
+        >
+            {{ innerText }}
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+import { ColorPalette } from '@/config';
+import { useSlots, ref, type CSSProperties } from 'vue';
+
+const props = withDefaults(defineProps<{ 
+    colors?: string[]
+    drift?: number
+    freq?: number
+    style?: CSSProperties
+}>(), {
+    colors: () => Object.values(ColorPalette),
+    drift: () => 6,
+    freq: () => 400
+})
+
+const slots = useSlots()
+const innerText = ref("")
+const animationValues = ref<number[][]>(Object.values(ColorPalette).map(() => [0, 0]))
+
+const vnode = slots.default?.()[0]
+
+innerText.value = typeof vnode?.children  === "string"
+    ? vnode.children
+    : ""
+
+const getBouncyKey = (key = "") => `${innerText.value.split(' ').join('_')}-${key}`
+
+const getRandomInt = () => {
+  const minCeiled = Math.ceil(-1 * props.drift)
+  const maxFloored = Math.floor(props.drift)
+  
+  return Math.floor(Math.random() * (maxFloored - minCeiled) + minCeiled)
+}
+
+const updateWordsValues = () => {
+    for (const i in props.colors) {
+        const left = getRandomInt()
+        const top = getRandomInt()
+        
+        animationValues.value[i] = [left, top]
+
+        setTimeout(() => {
+            animationValues.value[i] = [0, 0]
+        }, props.freq)
+    }
+}
+
+setInterval(() => updateWordsValues(), 2 * props.freq)
+</script>
+
+<style scoped>
+.bouncy-container {
+    display: block;
+    position: relative;
+    min-height: 5em;
+}
+
+.bouncy {
+  display: block;
+  position: absolute;
+  font-family: "Jersey 25", sans-serif;
+  font-size: 5em;
+  color: #f3f3f3;
+  transition: margin 1s ease-out;
+  line-height: 0.75em;
+}
+</style>

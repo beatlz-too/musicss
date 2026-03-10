@@ -1,0 +1,13 @@
+:root {
+  /* Colors */
+  --color-dark: #16141c;
+  --color-light: #dbdbdb;
+  --color-primary: #b574f2;
+  --color-secondary: #119da4;
+  --color-success: #b5f44a;
+  --color-danger: #ca054d;
+  --color-warning: #f4d35e;
+  /* Fonts */
+  --font-special: "Jersey 25", sans-serif;
+  --font-main: "Space Mono", monospace;
+}
