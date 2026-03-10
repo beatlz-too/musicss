@@ -5,12 +5,13 @@
 </template>
 
 <script lang="ts" setup>
-import { ColorPalette } from '@/config';
+import { ColorPalette, Sizes } from '@/config';
 import { computed, ref } from 'vue';
 import { useChime } from '@/composables/useChime';
 
-const props = withDefaults(defineProps<{ color?: ColorPalette; note?: number }>(), {
-    color: ColorPalette.Primary
+const props = withDefaults(defineProps<{ color?: ColorPalette; note?: number; size?: Sizes }>(), {
+    color: ColorPalette.Primary,
+    size: Sizes.LG
 })
 
 const CHIME_DURATION_MS = 1500 // covers dry note + delay echo tail
@@ -48,7 +49,10 @@ const style = computed(() => {
             : "none",
         borderStyle: props.color === ColorPalette.Dark
             ? "solid"
-            : "none"
+            : "none",
+        height: props.size === Sizes.SM
+            ? "2rem"
+            : "3rem",
     }
 })
 

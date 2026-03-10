@@ -7,3 +7,8 @@ export enum ColorPalette {
     Danger = "#ca054d",
     Warning = "#f4d35e",
 }
+
+export enum Sizes {
+    SM = "sm",
+    LG = "lg"
+}
