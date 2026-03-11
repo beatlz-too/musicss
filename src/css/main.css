@@ -24,7 +24,7 @@ a {
 }
 
 a:visited {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 a::selection {

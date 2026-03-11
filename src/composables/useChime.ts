@@ -11,7 +11,7 @@ export enum NOTE_FREQS {
     B  = 493.88, // B Lydian root
     Cs = 554.37, // C#5
     Ds = 622.25, // D#5
-    Es = 698.46, // E#5 (F5)
+    F = 698.46, // F5
     Fs = 739.99, // F#5
     Gs = 830.61, // G#5
     As = 932.33, // A#5
