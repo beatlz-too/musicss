@@ -7,9 +7,9 @@
 <script lang="ts" setup>
 import { ColorPalette, Sizes } from '@/config';
 import { computed, ref } from 'vue';
-import { useChime } from '@/composables/useChime';
+import { useChime, NOTE_FREQS } from '@/composables/useChime';
 
-const props = withDefaults(defineProps<{ color?: ColorPalette; note?: number; size?: Sizes }>(), {
+const props = withDefaults(defineProps<{ color?: ColorPalette; size?: Sizes }>(), {
     color: ColorPalette.Primary,
     size: Sizes.LG
 })
@@ -19,8 +19,22 @@ const CHIME_DURATION_MS = 1500 // covers dry note + delay echo tail
 const { play } = useChime()
 const isRainbow = ref(false)
 
+const noteMap: Record<string, number> = {
+    [ColorPalette.Primary]: NOTE_FREQS.B,
+    [ColorPalette.Dark]: NOTE_FREQS.Cs,
+    [ColorPalette.Light]: NOTE_FREQS.Ds,
+    [ColorPalette.Secondary]: NOTE_FREQS.F,
+    [ColorPalette.Success]: NOTE_FREQS.Fs,
+    [ColorPalette.Danger]: NOTE_FREQS.Gs,
+    [ColorPalette.Warning]: NOTE_FREQS.As,
+}
+
 function onCLick() {
-    if (props.note) play(props.note)
+    let note = noteMap[props.color] ?? NOTE_FREQS.B
+    if (props.size === Sizes.SM) {
+        note *= 2
+    }
+    play(note)
     isRainbow.value = true
     setTimeout(() => { isRainbow.value = false }, CHIME_DURATION_MS)
 }

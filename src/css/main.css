@@ -6,7 +6,7 @@
 body {
   background: #111;
   padding: 50px;
-  font-family: "Space Mono", monospace;
+  font-family: 'Space Mono', monospace;
   font-weight: 400;
   color: #d6ffe1;
 }
@@ -31,19 +31,33 @@ a::selection {
   background-color: var(--color-secondary);
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-special);
+  color: var(--color-primary);
+}
+
+h1::selection,
+h2::selection,
+h3::selection,
+h4::selection,
+h5::selection,
+h6::selection {
+  background-color: var(--color-warning);
+}
+
+hr {
+  border: 2px solid var(--color-light);
+}
+
 .font-special {
   font-family: var(--font-special);
 }
 
 .font-main {
   font-family: var(--font-main);
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-special);
-  color: var(--color-primary);
-}
-
-h1::selection, h2::selection, h3::selection, h4::selection, h5::selection, h6::selection {
-  background-color: var(--color-warning);
 }
