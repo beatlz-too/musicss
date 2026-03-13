@@ -51,12 +51,8 @@ const props = defineProps<{ topic?: string; size?: 'tall' | 'long' | 'large' }>(
 <style scoped>
 .retro-card-container {
     position: relative;
-    width: 24rem;
+    width: 100%;
     height: auto;
-}
-
-.retro-card-container--long {
-    width: 48rem;
 }
 
 .retro-card-container--long .retro-card-content {
@@ -79,10 +75,6 @@ const props = defineProps<{ topic?: string; size?: 'tall' | 'long' | 'large' }>(
 .retro-card-container--tall .retro-cta-primary,
 .retro-card-container--tall .retro-cta-secondary {
     grid-row: 8 / 9;
-}
-
-.retro-card-container--large {
-    width: 48rem;
 }
 
 .retro-card-container--large .retro-card-content {

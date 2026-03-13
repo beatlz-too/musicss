@@ -85,7 +85,7 @@ const isDark = computed(() => props.color === ColorPalette.Dark)
     z-index: 0;
     position: relative;
     height: 3rem;
-    width: 10rem;
+    width: 100%;
     cursor: pointer;
 }
 

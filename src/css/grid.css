@@ -1,0 +1,71 @@
+/* =====================================================
+   Grid System
+   Default : 12 columns × 7rem = 84rem (1344px)
+   Mid     : 12 columns × 6rem = 72rem  (< 1344px)
+   Tablet  :  6 columns × 7rem = 42rem  (< 800px)
+   Mobile  :  1 column  × 100% = full   (< 600px)
+   ===================================================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 7rem);
+}
+
+/* A container carries universal padding for its content */
+.container {
+  padding: 0.5rem;
+}
+
+/* Column span classes — 1 through 12 */
+.grid-col-1  { grid-column: span 1;  }
+.grid-col-2  { grid-column: span 2;  }
+.grid-col-3  { grid-column: span 3;  }
+.grid-col-4  { grid-column: span 4;  }
+.grid-col-5  { grid-column: span 5;  }
+.grid-col-6  { grid-column: span 6;  }
+.grid-col-7  { grid-column: span 7;  }
+.grid-col-8  { grid-column: span 8;  }
+.grid-col-9  { grid-column: span 9;  }
+.grid-col-10 { grid-column: span 10; }
+.grid-col-11 { grid-column: span 11; }
+.grid-col-12 { grid-column: span 12; }
+
+/* -------------------------------------------------------
+   < 1344px (84rem) — shrink columns to 6rem
+   ------------------------------------------------------- */
+@media (max-width: 84rem) {
+  .grid {
+    grid-template-columns: repeat(12, 6rem);
+  }
+}
+
+/* -------------------------------------------------------
+   < 800px (50rem) — 6 columns × 7rem; cap wide spans
+   ------------------------------------------------------- */
+@media (max-width: 50rem) {
+  .grid {
+    grid-template-columns: repeat(6, 7rem);
+  }
+
+  .grid-col-7,
+  .grid-col-8,
+  .grid-col-9,
+  .grid-col-10,
+  .grid-col-11,
+  .grid-col-12 {
+    grid-column: span 6;
+  }
+}
+
+/* -------------------------------------------------------
+   < 600px (37.5rem) — single full-width column
+   ------------------------------------------------------- */
+@media (max-width: 37.5rem) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  [class*="grid-col-"] {
+    grid-column: span 1;
+  }
+}
