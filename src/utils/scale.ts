@@ -1,7 +1,7 @@
 import { NOTES, getOctave } from './notes'
 
 /**
- * B Lydian scale — the default whimsical.ui scale.
+ * B Lydian scale — the default musicss.ui scale.
  *
  * All seven degrees are expressed in terms of NOTES (octave 3) + getOctave,
  * so swapping the base scale later only requires changing these mappings.

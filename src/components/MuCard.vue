@@ -1,16 +1,16 @@
 <template>
   <div
-    class="retro-card-container"
+    class="mu-card-container"
     :class="{ 'is-wide': isWide, 'is-tall': isTall }"
     :style="{ gridColumn: `span ${colSpan}` }"
   >
-    <div class="retro-card">
-      <div class="retro-title">
+    <div class="mu-card">
+      <div class="mu-title">
         <slot name="title" />
       </div>
 
-      <div class="retro-card-content">
-        <div v-if="props.topic" class="retro-card-topic">
+      <div class="mu-card-content">
+        <div v-if="props.topic" class="mu-card-topic">
           <bouncy-text
             :style="{
               fontSize: '1rem',
@@ -24,27 +24,27 @@
           </bouncy-text>
         </div>
 
-        <div class="retro-card-body" style="align-content: center">
+        <div class="mu-card-body" style="align-content: center">
           <slot name="body" />
         </div>
 
-        <retro-button
-          class="retro-cta-primary"
+        <mu-button
+          class="mu-cta-primary"
           style="grid-column: 1/2"
           :size="Sizes.SM"
           :color="ColorPalette.Primary"
         >
           Call to action
-        </retro-button>
+        </mu-button>
 
-        <retro-button
-          class="retro-cta-secondary ms-3"
+        <mu-button
+          class="mu-cta-secondary ms-3"
           style="grid-column: 2/3"
           :size="Sizes.SM"
           :color="ColorPalette.Dark"
         >
           Secondary action
-        </retro-button>
+        </mu-button>
 
         <div v-if="$slots.footer">
           <slot name="footer" />
@@ -58,7 +58,7 @@
 import { computed } from 'vue'
 import { ColorPalette, Sizes } from '@/config'
 import BouncyText from './BouncyText.vue'
-import RetroButton from './RetroButton.vue'
+import MuButton from './MuButton.vue'
 
 const props = defineProps<{ topic?: string; size?: string | number; magic?: boolean }>()
 
@@ -75,7 +75,7 @@ const isTall = computed(() => props.size === 'tall' || props.size === 'large')
 </script>
 
 <style scoped>
-.retro-card-container {
+.mu-card-container {
   position: relative;
   width: 100%;
   height: auto;
@@ -84,30 +84,30 @@ const isTall = computed(() => props.size === 'tall' || props.size === 'large')
 }
 
 /* Wide layout: 4 internal columns, topic/body span all */
-.retro-card-container.is-wide .retro-card-content {
+.mu-card-container.is-wide .mu-card-content {
   grid-template-columns: repeat(4, 1fr);
 }
 
-.retro-card-container.is-wide .retro-card-topic,
-.retro-card-container.is-wide .retro-card-body {
+.mu-card-container.is-wide .mu-card-topic,
+.mu-card-container.is-wide .mu-card-body {
   grid-column: 1 / 5;
 }
 
 /* Tall layout: more row height */
-.retro-card-container.is-tall .retro-card-content {
+.mu-card-container.is-tall .mu-card-content {
   grid-template-rows: repeat(8, 3rem);
 }
 
-.retro-card-container.is-tall .retro-card-body {
+.mu-card-container.is-tall .mu-card-body {
   grid-row: 2 / 8;
 }
 
-.retro-card-container.is-tall .retro-cta-primary,
-.retro-card-container.is-tall .retro-cta-secondary {
+.mu-card-container.is-tall .mu-cta-primary,
+.mu-card-container.is-tall .mu-cta-secondary {
   grid-row: 8 / 9;
 }
 
-.retro-card {
+.mu-card {
   background: var(--color-dark);
   color: var(--color-light);
   border-radius: 0.5rem;
@@ -120,11 +120,11 @@ const isTall = computed(() => props.size === 'tall' || props.size === 'large')
   flex-direction: column;
 }
 
-.retro-card > * {
+.mu-card > * {
   padding: 1rem;
 }
 
-.retro-card-content {
+.mu-card-content {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: repeat(5, 3rem);
@@ -132,24 +132,24 @@ const isTall = computed(() => props.size === 'tall' || props.size === 'large')
   align-items: center;
 }
 
-.retro-card-topic {
+.mu-card-topic {
   grid-column: 1 / 3;
 }
 
-.retro-card-body {
+.mu-card-body {
   grid-column: 1 / 3;
   grid-row: 2 / 5;
 }
 
-.retro-cta-primary {
+.mu-cta-primary {
   grid-row: 5 / 6;
 }
 
-.retro-cta-secondary {
+.mu-cta-secondary {
   grid-row: 5 / 6;
 }
 
-.retro-title {
+.mu-title {
   font-size: 1.5rem;
   font-family: var(--font-special);
   background: var(--color-light);
