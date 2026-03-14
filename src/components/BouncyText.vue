@@ -27,7 +27,7 @@
 <script setup lang="ts">
 import { ColorPalette } from '@/config';
 import { useSlots, ref, computed, type CSSProperties } from 'vue';
-import { useChime } from '@/composables/useChime';
+import { SOUND_FX } from '@/utils/magic';
 
 const props = withDefaults(defineProps<{
     colors?: string[]
@@ -42,8 +42,6 @@ const props = withDefaults(defineProps<{
     magic: () => true,
 })
 
-const { playMagic } = useChime()
-
 const isHovered = ref(false)
 
 const activeColors = computed(() =>
@@ -55,7 +53,7 @@ const activeColors = computed(() =>
 function onMouseEnter() {
     if (!props.magic) return
     isHovered.value = true
-    playMagic()
+    SOUND_FX.magic()
 }
 
 function onMouseLeave() {

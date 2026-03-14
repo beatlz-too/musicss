@@ -7,7 +7,9 @@
 <script lang="ts" setup>
 import { ColorPalette, Sizes } from '@/config';
 import { computed, ref } from 'vue';
-import { useChime, NOTE_FREQS } from '@/composables/useChime';
+import { useChime } from '@/composables/useChime';
+import { Scale } from '@/utils/scale';
+import { getOctave } from '@/utils/notes';
 
 const props = withDefaults(defineProps<{ color?: ColorPalette; size?: Sizes }>(), {
     color: ColorPalette.Primary,
@@ -19,21 +21,21 @@ const CHIME_DURATION_MS = 1500 // covers dry note + delay echo tail
 const { play } = useChime()
 const isRainbow = ref(false)
 
+// Each color maps to a scale degree, played at octave +1 (LG) or +2 (SM)
 const noteMap: Record<string, number> = {
-    [ColorPalette.Primary]: NOTE_FREQS.B,
-    [ColorPalette.Dark]: NOTE_FREQS.Cs,
-    [ColorPalette.Light]: NOTE_FREQS.Ds,
-    [ColorPalette.Secondary]: NOTE_FREQS.F,
-    [ColorPalette.Success]: NOTE_FREQS.Fs,
-    [ColorPalette.Danger]: NOTE_FREQS.Gs,
-    [ColorPalette.Warning]: NOTE_FREQS.As,
+    [ColorPalette.Primary]:   Scale[1], // B
+    [ColorPalette.Dark]:      Scale[2], // C#
+    [ColorPalette.Light]:     Scale[3], // D#
+    [ColorPalette.Secondary]: Scale[4], // F  (Lydian #4)
+    [ColorPalette.Success]:   Scale[5], // F#
+    [ColorPalette.Danger]:    Scale[6], // G#
+    [ColorPalette.Warning]:   Scale[7], // A#
 }
 
 function onCLick() {
-    let note = noteMap[props.color] ?? NOTE_FREQS.B
-    if (props.size === Sizes.SM) {
-        note *= 2
-    }
+    const base = noteMap[props.color] ?? Scale[1]
+    const octave = props.size === Sizes.SM ? 2 : 1
+    const note = getOctave({ note: base, octave })
     play(note)
     isRainbow.value = true
     setTimeout(() => { isRainbow.value = false }, CHIME_DURATION_MS)

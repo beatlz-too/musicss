@@ -2,7 +2,33 @@
 import BouncyText from './components/BouncyText.vue'
 import RetroCard from './components/RetroCard.vue'
 import RetroButton from './components/RetroButton.vue'
+import Magic from './components/Magic.vue'
 import { ColorPalette, Sizes } from './config'
+import type { MagicConfig } from './utils/magic'
+import { SoundFX, ColorFX } from './utils/presets'
+
+const magicDemos: { label: string; description: string; config: MagicConfig }[] = [
+  {
+    label: 'Hover — magic sound',
+    description: 'mouseenter + soundFX: magic',
+    config: { event: 'mouseenter', soundFX: SoundFX.magic },
+  },
+  {
+    label: 'Hover — rainbow border',
+    description: 'mouseenter + colorFX: rainbow',
+    config: { event: 'mouseenter', colorFX: ColorFX.rainbow },
+  },
+  {
+    label: 'Click — chime',
+    description: 'click + soundFX: chime',
+    config: { event: 'click', soundFX: SoundFX.chime },
+  },
+  {
+    label: 'Click — full magic',
+    description: 'click + soundFX: magic + colorFX: rainbow',
+    config: { event: 'click', soundFX: SoundFX.magic, colorFX: ColorFX.rainbow },
+  },
+]
 
 const showcaseRows = Array.from({ length: 12 }, (_, i) => {
   const n = i + 1
@@ -46,6 +72,25 @@ const showcaseRows = Array.from({ length: 12 }, (_, i) => {
     </div>
     <div v-if="row.remainder > 0" :class="`grid-col-${row.remainder}`">
       <div class="col-swatch col-swatch--remainder">{{ row.remainder }}</div>
+    </div>
+  </div>
+
+  <!-- Magic showcase -->
+  <div class="grid mt-3">
+    <div class="grid-col-12">
+      <h1>Magic</h1>
+      <p>Wrap anything in <code>&lt;Magic /&gt;</code> and pass a config to attach sound and color effects to any DOM event.</p>
+    </div>
+  </div>
+
+  <div class="grid mt-1">
+    <div v-for="demo in magicDemos" :key="demo.label" class="grid-col-3">
+      <Magic :config="demo.config" class="magic-demo-wrapper">
+        <div class="magic-demo-box">
+          <span class="magic-demo-label">{{ demo.label }}</span>
+          <code class="magic-demo-code">{{ demo.description }}</code>
+        </div>
+      </Magic>
     </div>
   </div>
 
@@ -177,6 +222,36 @@ const showcaseRows = Array.from({ length: 12 }, (_, i) => {
   font-family: var(--font-special);
   font-size: 1rem;
   color: var(--color-dark);
+}
+
+.magic-demo-wrapper {
+  --magic-bg: var(--color-dark);
+  height: 100%;
+}
+
+.magic-demo-box {
+  background: var(--color-dark);
+  color: var(--color-light);
+  border-radius: 0.25rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  cursor: pointer;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.magic-demo-label {
+  font-family: var(--font-special);
+  font-size: 1.25rem;
+  color: var(--color-primary);
+}
+
+.magic-demo-code {
+  font-family: var(--font-main);
+  font-size: 0.7rem;
+  color: var(--color-secondary);
 }
 
 .col-swatch--remainder {
