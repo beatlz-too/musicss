@@ -6,21 +6,20 @@ import { NOTES, getOctave } from './notes'
  * All seven degrees are expressed in terms of NOTES (octave 3) + getOctave,
  * so swapping the base scale later only requires changing these mappings.
  *
- * Degrees start at B3 and walk up: B3, C#4, D#4, F4, F#4, G#4, A#4.
- * The Lydian #4 (F / E#) is what gives it the characteristic shimmer.
+ * Degrees: B3, C#4, D#4, F4, F#4, G#4, A#4.
  *
  * To use a note at a specific octave:
  *   getOctave({ note: Scale[1], octave: 1 })  // B4
  *   getOctave({ note: Scale[1], octave: 2 })  // B5
  */
 export const Scale = {
-  1: NOTES.B,                                    // B3  — root
-  2: getOctave({ note: NOTES.Cs, octave: 1 }),   // C#4 — maj 2nd
-  3: getOctave({ note: NOTES.Ds, octave: 1 }),   // D#4 — maj 3rd
-  4: getOctave({ note: NOTES.F,  octave: 1 }),   // F4  — #4, Lydian colour
-  5: getOctave({ note: NOTES.Fs, octave: 1 }),   // F#4 — 5th
-  6: getOctave({ note: NOTES.Gs, octave: 1 }),   // G#4 — maj 6th
-  7: getOctave({ note: NOTES.As, octave: 1 }),   // A#4 — maj 7th
+  1: NOTES.B,                                      // B3  — root
+  2: getOctave({ note: NOTES.Cs, octave: 1 }),     // C#4 — maj 2nd
+  3: getOctave({ note: NOTES.Ds, octave: 1 }),     // D#4 — maj 3rd
+  4: getOctave({ note: NOTES.F, octave: 1 }),      // F4  — #4, Lydian colour
+  5: getOctave({ note: NOTES.Fs, octave: 1 }),     // F#4 — 5th
+  6: getOctave({ note: NOTES.Gs, octave: 1 }),     // G#4 — maj 6th
+  7: getOctave({ note: NOTES.As, octave: 1 }),     // A#4 — maj 7th
 } as const
 
 export type ScaleDegree = keyof typeof Scale
@@ -84,8 +83,8 @@ export function getChord({ note, extension = 3 }: { note: number; extension?: nu
  * Pre-built diatonic triads for every scale degree.
  *
  * B Lydian chords:
- *   1 → Bmaj    2 → C#maj   3 → D#m
- *   4 → Fdim    5 → F#maj   6 → G#m    7 → A#m
+ *   1 → Bmaj    2 → C#maj   3 → D#min   4 → Fdim
+ *   5 → F#maj   6 → G#min   7 → A#min
  *
  * For extended chords use getChord() directly:
  *   getChord({ note: Scale[5], extension: 4 }) // F#maj7

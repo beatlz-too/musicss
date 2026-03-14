@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "colors": "bun scripts/colors.ts",
+    "font": "bun scripts/font.ts",
+    "scale": "bun scripts/scale.ts"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",

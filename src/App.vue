@@ -42,7 +42,7 @@ const showcaseRows = Array.from({ length: 12 }, (_, i) => {
     <div class="grid-col-12">
       <bouncy-text>musicss.ui</bouncy-text>
       <p class="mt-2">
-        This is yet another CSS library. It only has the intention of being fun and goofy.
+        This is yet another style library. It only has the intention of being fun and goofy.
         <br />
         <br />
         <a href="https://chateaupixel.com">We've</a> been doing frontend for almost two decades. Our
