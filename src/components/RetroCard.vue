@@ -1,5 +1,9 @@
 <template>
-    <div class="retro-card-container" :class="props.size ? `retro-card-container--${props.size}` : ''">
+    <div
+        class="retro-card-container"
+        :class="{ 'is-wide': isWide, 'is-tall': isTall }"
+        :style="{ gridColumn: `span ${colSpan}` }"
+    >
         <div class="retro-card">
             <div class="retro-title">
                 <slot name="title" />
@@ -38,14 +42,25 @@
         </div>
     </div>
 </template>
-    
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { ColorPalette, Sizes } from '@/config';
 import BouncyText from './BouncyText.vue';
 import RetroButton from './RetroButton.vue';
 
-const props = defineProps<{ topic?: string; size?: 'tall' | 'long' | 'large' }>()
+const props = defineProps<{ topic?: string; size?: string | number }>()
+
+const colSpan = computed(() => {
+    const s = props.size
+    if (!s || s === 'tall') return 4
+    if (s === 'long' || s === 'large') return 8
+    const n = Number(s)
+    return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 4
+})
+
+const isWide = computed(() => colSpan.value > 4)
+const isTall = computed(() => props.size === 'tall' || props.size === 'large')
 </script>
 
 <style scoped>
@@ -53,49 +68,31 @@ const props = defineProps<{ topic?: string; size?: 'tall' | 'long' | 'large' }>(
     position: relative;
     width: 100%;
     height: auto;
+    padding: 0.5rem;
+    box-sizing: border-box;
 }
 
-.retro-card-container--long .retro-card-content {
+/* Wide layout: 4 internal columns, topic/body span all */
+.retro-card-container.is-wide .retro-card-content {
     grid-template-columns: repeat(4, 1fr);
 }
 
-.retro-card-container--long .retro-card-topic,
-.retro-card-container--long .retro-card-body {
+.retro-card-container.is-wide .retro-card-topic,
+.retro-card-container.is-wide .retro-card-body {
     grid-column: 1 / 5;
 }
 
-.retro-card-container--tall .retro-card-content {
+/* Tall layout: more row height */
+.retro-card-container.is-tall .retro-card-content {
     grid-template-rows: repeat(8, 3rem);
 }
 
-.retro-card-container--tall .retro-card-body {
+.retro-card-container.is-tall .retro-card-body {
     grid-row: 2 / 8;
 }
 
-.retro-card-container--tall .retro-cta-primary,
-.retro-card-container--tall .retro-cta-secondary {
-    grid-row: 8 / 9;
-}
-
-.retro-card-container--large .retro-card-content {
-    grid-template-columns: repeat(4, 1fr);
-}
-
-.retro-card-container--large .retro-card-topic,
-.retro-card-container--large .retro-card-body {
-    grid-column: 1 / 5;
-}
-
-.retro-card-container--large .retro-card-content {
-    grid-template-rows: repeat(8, 3rem);
-}
-
-.retro-card-container--large .retro-card-body {
-    grid-row: 2 / 8;
-}
-
-.retro-card-container--large .retro-cta-primary,
-.retro-card-container--large .retro-cta-secondary {
+.retro-card-container.is-tall .retro-cta-primary,
+.retro-card-container.is-tall .retro-cta-secondary {
     grid-row: 8 / 9;
 }
 

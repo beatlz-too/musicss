@@ -1,37 +1,67 @@
 /* =====================================================
    Grid System
    Default : 12 columns × 7rem = 84rem (1344px)
-   Mid     : 12 columns × 6rem = 72rem  (< 1344px)
-   Tablet  :  6 columns × 7rem = 42rem  (< 800px)
-   Mobile  :  1 column  × 100% = full   (< 600px)
+   Mid     : 12 columns × 6rem = 72rem  (≤ 1344px)
+   Tablet  :  6 columns × 7rem = 42rem  (≤ 1152px)
+   Mobile  :  1 column  × 100% = full   (≤  600px)
+
+   Structure: body > .grid > .grid-col-*
+   Columns carry 0.5rem padding — no extra wrapper needed.
    ===================================================== */
 
 .grid {
   display: grid;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
   grid-template-columns: repeat(12, 7rem);
 }
 
-/* A container carries universal padding for its content */
-.container {
+/* Column span classes — padding baked in so content is always inset */
+[class*='grid-col-'] {
   padding: 0.5rem;
+  box-sizing: border-box;
 }
 
-/* Column span classes — 1 through 12 */
-.grid-col-1  { grid-column: span 1;  }
-.grid-col-2  { grid-column: span 2;  }
-.grid-col-3  { grid-column: span 3;  }
-.grid-col-4  { grid-column: span 4;  }
-.grid-col-5  { grid-column: span 5;  }
-.grid-col-6  { grid-column: span 6;  }
-.grid-col-7  { grid-column: span 7;  }
-.grid-col-8  { grid-column: span 8;  }
-.grid-col-9  { grid-column: span 9;  }
-.grid-col-10 { grid-column: span 10; }
-.grid-col-11 { grid-column: span 11; }
-.grid-col-12 { grid-column: span 12; }
+.grid-col-1 {
+  grid-column: span 1;
+}
+.grid-col-2 {
+  grid-column: span 2;
+}
+.grid-col-3 {
+  grid-column: span 3;
+}
+.grid-col-4 {
+  grid-column: span 4;
+}
+.grid-col-5 {
+  grid-column: span 5;
+}
+.grid-col-6 {
+  grid-column: span 6;
+}
+.grid-col-7 {
+  grid-column: span 7;
+}
+.grid-col-8 {
+  grid-column: span 8;
+}
+.grid-col-9 {
+  grid-column: span 9;
+}
+.grid-col-10 {
+  grid-column: span 10;
+}
+.grid-col-11 {
+  grid-column: span 11;
+}
+.grid-col-12 {
+  grid-column: span 12;
+}
 
 /* -------------------------------------------------------
-   < 1344px (84rem) — shrink columns to 6rem
+   ≤ 1344px (84rem) — 12 columns × 6rem = 72rem
    ------------------------------------------------------- */
 @media (max-width: 84rem) {
   .grid {
@@ -40,9 +70,11 @@
 }
 
 /* -------------------------------------------------------
-   < 800px (50rem) — 6 columns × 7rem; cap wide spans
+   ≤ 1152px (72rem) — 6 columns × 7rem = 42rem
+   Grid switches to tablet layout; cap wide spans to 6.
+   (72rem is where 12 × 6rem would start overflowing)
    ------------------------------------------------------- */
-@media (max-width: 50rem) {
+@media (max-width: 72rem) {
   .grid {
     grid-template-columns: repeat(6, 7rem);
   }
@@ -58,14 +90,15 @@
 }
 
 /* -------------------------------------------------------
-   < 600px (37.5rem) — single full-width column
+   ≤ 600px (37.5rem) — single full-width column
    ------------------------------------------------------- */
 @media (max-width: 37.5rem) {
   .grid {
+    width: 100%;
     grid-template-columns: 1fr;
   }
 
-  [class*="grid-col-"] {
+  [class*='grid-col-'] {
     grid-column: span 1;
   }
 }
