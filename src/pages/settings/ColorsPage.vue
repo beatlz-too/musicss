@@ -1,15 +1,26 @@
 <template>
   <div class="page">
     <h1>Colors</h1>
-    <mu-code-block :content="docs" />
+
+    <p>
+      musicss.ui ships with a fixed set of eight semantic colour tokens. Their names never change —
+      only the values do.
+    </p>
 
     <div class="swatches mt-2">
-      <div v-for="color in colors" :key="color.variable" class="swatch grid-col-3">
+      <div v-for="gray in grays" :key="gray.variable" class="swatch grid-col-4">
+        <div class="swatch__color" :style="{ background: gray.value }" />
+        <code class="swatch__name">{{ gray.variable }}</code>
+        <code class="swatch__hex">{{ gray.value }}</code>
+      </div>
+      <div v-for="color in _colors" :key="color.variable" class="swatch grid-col-2">
         <div class="swatch__color" :style="{ background: color.value }" />
         <code class="swatch__name">{{ color.variable }}</code>
         <code class="swatch__hex">{{ color.value }}</code>
       </div>
     </div>
+
+    <mu-code-block :content="docs" />
   </div>
 </template>
 
@@ -20,12 +31,13 @@ import { useConfig } from '@/composables/useConfig'
 
 const { colors } = useConfig()
 
-const docs = computed(() => {
-  const colorBlock = colors.map(c => `  ${c.variable}: ${c.value};`).join('\n')
-  return `
-musicss.ui ships with a fixed set of eight semantic colour tokens. Their names
-never change — only the values do.
+// split array in two, first three colors is grays
+const grays = colors.slice(0, 3)
+const _colors = colors.slice(3)
 
+const docs = computed(() => {
+  const colorBlock = colors.map((c) => `  ${c.variable}: ${c.value};`).join('\n')
+  return `
 \`\`\`css
 :root {
 ${colorBlock}

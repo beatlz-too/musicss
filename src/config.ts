@@ -1,5 +1,5 @@
 export enum ColorPalette {
-  Background = '#111111',
+  Background = '#222222',
   Dark = '#16141c',
   Light = '#dbdbdb',
   Primary = '#b574f2',

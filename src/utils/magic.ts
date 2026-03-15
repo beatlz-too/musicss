@@ -1,8 +1,9 @@
-import { useChime } from '@/composables/useChime'
+import { useChime, playMagic } from '@/composables/useChime'
+import { delay } from '@/utils/chime-fx'
 import { Scale } from '@/utils/scale'
 import { getOctave } from '@/utils/notes'
 
-const { play, playMagic } = useChime()
+const { create } = useChime()
 
 /**
  * Preset sound effects available out of the box.
@@ -11,9 +12,16 @@ const { play, playMagic } = useChime()
  */
 export type SoundFXPreset = 'chime' | 'magic'
 
+// Pre-built play functions. create() is safe at module level because the
+// AudioContext and FX nodes are initialised lazily on first play() call.
+const _chime = create({
+  note: getOctave({ note: Scale[1], octave: 1 }),
+  fx:   [delay({ time: 0.375, feedback: 0.22, level: 0.22 })],
+})
+
 export const SOUND_FX: Record<SoundFXPreset, () => void> = {
-  chime: () => play(getOctave({ note: Scale[1], octave: 1 })),
-  magic: () => playMagic(),
+  chime: _chime,
+  magic: playMagic,
 }
 
 /**

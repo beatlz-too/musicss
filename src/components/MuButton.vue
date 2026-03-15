@@ -13,6 +13,7 @@
 import { ColorPalette, Sizes } from '@/config'
 import { computed, ref } from 'vue'
 import { useChime } from '@/composables/useChime'
+import { delay } from '@/utils/chime-fx'
 import { Scale } from '@/utils/scale'
 import { getOctave } from '@/utils/notes'
 
@@ -23,29 +24,33 @@ const props = withDefaults(defineProps<{ color?: ColorPalette; size?: Sizes }>()
 
 const CHIME_DURATION_MS = 1500 // covers dry note + delay echo tail
 
-const { play } = useChime()
+const { create } = useChime()
 const isRainbow = ref(false)
 
 // Each color maps to a scale degree, played at octave +1 (LG) or +2 (SM)
 const noteMap: Record<string, number> = {
-  [ColorPalette.Primary]: Scale[1], // B
-  [ColorPalette.Dark]: Scale[2], // C#
-  [ColorPalette.Light]: Scale[3], // D#
+  [ColorPalette.Primary]:   Scale[1], // B
+  [ColorPalette.Dark]:      Scale[2], // C#
+  [ColorPalette.Light]:     Scale[3], // D#
   [ColorPalette.Secondary]: Scale[4], // F  (Lydian #4)
-  [ColorPalette.Success]: Scale[5], // F#
-  [ColorPalette.Danger]: Scale[6], // G#
-  [ColorPalette.Warning]: Scale[7], // A#
+  [ColorPalette.Success]:   Scale[5], // F#
+  [ColorPalette.Danger]:    Scale[6], // G#
+  [ColorPalette.Warning]:   Scale[7], // A#
 }
 
+const base   = noteMap[props.color] ?? Scale[1]
+const octave = props.size === Sizes.SM ? 2 : 1
+
+// Preloaded — AudioContext and FX nodes are built lazily on first click.
+const playChime = create({
+  note: getOctave({ note: base, octave }),
+  fx:   [delay({ time: 0.375, feedback: 0.22, level: 0.22 })],
+})
+
 function onClick() {
-  const base = noteMap[props.color] ?? Scale[1]
-  const octave = props.size === Sizes.SM ? 2 : 1
-  const note = getOctave({ note: base, octave })
-  play(note)
+  playChime()
   isRainbow.value = true
-  setTimeout(() => {
-    isRainbow.value = false
-  }, CHIME_DURATION_MS)
+  setTimeout(() => { isRainbow.value = false }, CHIME_DURATION_MS)
 }
 
 const lightColors = [ColorPalette.Light, ColorPalette.Success, ColorPalette.Secondary]

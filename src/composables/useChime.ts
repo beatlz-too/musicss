@@ -1,117 +1,127 @@
+import { buildFXNode } from '@/utils/chime-fx'
+import type { FX, FXChain } from '@/utils/chime-fx'
 import { Scale, getChord } from '@/utils/scale'
 import { getOctave } from '@/utils/notes'
+
+export type { FX, FXName, DelaySettings, ReverbSettings } from '@/utils/chime-fx'
+
+// ── Types ──────────────────────────────────────────────────────────────────
+
+export interface ChimeSettings {
+  /** Frequency in Hz */
+  note: number
+  /** Peak oscillator gain (default: 0.2) */
+  level?: number
+  /** Envelope attack in seconds (default: 0.02) */
+  attack?: number
+  /** Note duration in seconds (default: 0.8) */
+  duration?: number
+  fx?: FX[]
+}
+
+// ── Shared AudioContext ────────────────────────────────────────────────────
 
 let audioCtx: AudioContext | null = null
 
 function getAudioContext(): AudioContext {
-    if (!audioCtx) audioCtx = new AudioContext()
-    return audioCtx
+  if (!audioCtx) audioCtx = new AudioContext()
+  return audioCtx
 }
 
-/**
- * Plays a sine wave chime at the given frequency,
- * with a dotted 1/8 note delay echo and a master compressor to prevent clipping.
- */
-export function useChime(bpm = 120) {
-    const delayTime = (60 / bpm) * 0.5 * 1.5 // dotted 1/8 note
+// ── Composable ─────────────────────────────────────────────────────────────
 
-    function play(frequency: number, duration = 0.8) {
-        const ctx = getAudioContext()
+export function useChime() {
+  let _play: (() => void) | null = null
 
-        const oscillator = ctx.createOscillator()
-        const dryGain    = ctx.createGain()
-        const delayNode  = ctx.createDelay(2.0)
-        const delayGain  = ctx.createGain()
-        const compressor = ctx.createDynamicsCompressor()
+  /**
+   * Prepares a chime from the given settings and returns a play function.
+   * Safe to call before user interaction — the AudioContext and FX nodes are
+   * built lazily on the first play() call, then reused on every subsequent one.
+   * This means reverb impulse responses are only computed once per created chime.
+   *
+   * Also stores the play function internally so the composable's play() method
+   * can be used as a shorthand after create().
+   */
+  function create(settings: ChimeSettings): () => void {
+    let fxChains: FXChain[] | null = null
+    let compressor: DynamicsCompressorNode | null = null
 
-        compressor.threshold.value = -18
-        compressor.knee.value      = 3
-        compressor.ratio.value     = 16
-        compressor.attack.value    = 0.001
-        compressor.release.value   = 0.1
+    function ensureGraph() {
+      if (fxChains) return
+      const ctx = getAudioContext()
 
-        oscillator.connect(dryGain)
-        dryGain.connect(compressor)
-        dryGain.connect(delayNode)
-        delayNode.connect(delayGain)
-        delayGain.connect(compressor)
-        delayGain.connect(delayNode) // feedback loop
-        compressor.connect(ctx.destination)
+      compressor = ctx.createDynamicsCompressor()
+      compressor.threshold.value = -18
+      compressor.knee.value      = 3
+      compressor.ratio.value     = 16
+      compressor.attack.value    = 0.001
+      compressor.release.value   = 0.1
+      compressor.connect(ctx.destination)
 
-        delayNode.delayTime.value = delayTime
-        delayGain.gain.value = 0.22
-
-        oscillator.type = 'sine'
-        oscillator.frequency.setValueAtTime(frequency, ctx.currentTime)
-
-        dryGain.gain.setValueAtTime(0, ctx.currentTime)
-        dryGain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + 0.02)
-        dryGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration)
-
-        oscillator.start(ctx.currentTime)
-        oscillator.stop(ctx.currentTime + duration)
+      fxChains = (settings.fx ?? []).map(fx => buildFXNode(ctx, fx))
     }
 
-    // Single ethereal note — slow attack, long tail, lush feedback delay.
-    function playEthereal(frequency: number, duration = 3.2) {
-        const ctx = getAudioContext()
+    function playFn() {
+      ensureGraph()
 
-        const oscillator = ctx.createOscillator()
-        const dryGain    = ctx.createGain()
-        const delayNode  = ctx.createDelay(4.0)
-        const delayGain  = ctx.createGain()
-        const compressor = ctx.createDynamicsCompressor()
+      const ctx      = getAudioContext()
+      const duration = settings.duration ?? 0.8
+      const attack   = settings.attack   ?? 0.02
+      const level    = settings.level    ?? 0.2
+      const now      = ctx.currentTime
 
-        compressor.threshold.value = -18
-        compressor.knee.value      = 6
-        compressor.ratio.value     = 8
-        compressor.attack.value    = 0.01
-        compressor.release.value   = 0.4
+      // A fresh dry gain + oscillator each play; FX chain and compressor are reused.
+      const dryGain = ctx.createGain()
+      dryGain.connect(compressor!)
 
-        oscillator.connect(dryGain)
-        dryGain.connect(compressor)
-        dryGain.connect(delayNode)
-        delayNode.connect(delayGain)
-        delayGain.connect(compressor)
-        delayGain.connect(delayNode) // feedback loop
-        compressor.connect(ctx.destination)
+      for (const chain of fxChains!) {
+        dryGain.connect(chain.input)
+        chain.output.connect(compressor!)
+      }
 
-        delayNode.delayTime.value = delayTime * 2.5
-        delayGain.gain.value = 0.42
+      const osc = ctx.createOscillator()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(settings.note, now)
+      osc.connect(dryGain)
 
-        oscillator.type = 'sine'
-        oscillator.frequency.setValueAtTime(frequency, ctx.currentTime)
+      dryGain.gain.setValueAtTime(0, now)
+      dryGain.gain.linearRampToValueAtTime(level, now + attack)
+      dryGain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
 
-        dryGain.gain.setValueAtTime(0, ctx.currentTime)
-        dryGain.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 0.18)
-        dryGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration)
-
-        oscillator.start(ctx.currentTime)
-        oscillator.stop(ctx.currentTime + duration + 1.5)
+      osc.start(now)
+      osc.stop(now + duration)
     }
 
-    /**
-     * Bmaj13#11 — brilliant voicing ascending arpeggio.
-     *
-     * Scale degrees and octave shifts:
-     *   1 +1 → B4   (root)
-     *   3 +1 → D#5  (maj 3rd)
-     *   5 +1 → F#5  (5th)
-     *   7 +1 → A#5  (maj 7th)
-     *   2 +2 → C#6  (maj 9th)    ← brilliant register
-     *   4 +2 → F6   (#11, Lydian colour)
-     *   6 +2 → G#6  (maj 13th)
-     */
-    function playMagic() {
-        // Bmaj13#11 — all 7 diatonic thirds from the root, shifted up one octave
-        // for a brilliant register (B4 → G#6).
-        const notes = getChord({ note: Scale[1], extension: 7 })
-            .map(f => getOctave({ note: f, octave: 1 }))
+    _play = playFn
+    return playFn
+  }
 
-        notes.forEach((freq, i) => {
-            setTimeout(() => playEthereal(freq), i * 95)
-        })
-    }
+  /** Plays the most recently created chime. */
+  function play() {
+    _play?.()
+  }
 
-    return { play, playMagic }
+  return { create, play }
+}
+
+// ── Magic arpeggio ─────────────────────────────────────────────────────────
+// Kept as a standalone export so SOUND_FX.magic can reference it directly
+// without needing a composable instance.
+
+export function playMagic() {
+  const { create } = useChime()
+  const notes = getChord({ note: Scale[1], extension: 7 })
+    .map(f => getOctave({ note: f, octave: 1 }))
+
+  notes.forEach((note, i) => {
+    setTimeout(() => {
+      create({
+        note,
+        level:    0.07,
+        attack:   0.18,
+        duration: 3.2,
+        fx: [{ name: 'delay', settings: { time: 0.94, feedback: 0.42, level: 0.42 } }],
+      })()
+    }, i * 95)
+  })
 }

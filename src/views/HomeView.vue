@@ -5,11 +5,10 @@
       <p class="hero__desc mt-2">
         A CSS component library with the sole intention of being fun and goofy.
         <br /><br />
-        <a href="https://chateaupixel.com">We've</a> been doing frontend for almost two decades.
-        Our dream has always been videogames and music. We stopped to think: "why is web so serious?
-        Why is it all about efficiency and making money? The web we fell in love with was fun and
-        goofy!"
-        <br /><br />
+        <a href="https://chateaupixel.com">We've</a> been doing frontend for almost two decades. Our
+        dream has always been videogames and music. We stopped to think: "why is web so serious? Why
+        is it all about efficiency and making money? The web we fell in love with was fun and
+        goofy!" <br /><br />
         So that's what we're doing — something fun and goofy that still follows the minimal
         conventions to be practical. Hope you like it!
       </p>
