@@ -1,8 +1,39 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '@/views/HomeView.vue'
+import GetStartedView from '@/views/GetStartedView.vue'
+import ComponentsLayout from '@/views/ComponentsLayout.vue'
+import GridPage from '@/pages/GridPage.vue'
+import MagicPage from '@/pages/MagicPage.vue'
+import CardsPage from '@/pages/CardsPage.vue'
+import ModalsPage from '@/pages/ModalsPage.vue'
+import ButtonsPage from '@/pages/ButtonsPage.vue'
+import TypographyPage from '@/pages/TypographyPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [],
+  routes: [
+    {
+      path: '/',
+      component: HomeView,
+    },
+    {
+      path: '/get-started',
+      component: GetStartedView,
+    },
+    {
+      path: '/components',
+      component: ComponentsLayout,
+      redirect: '/components/grid',
+      children: [
+        { path: 'grid',       component: GridPage },
+        { path: 'magic',      component: MagicPage },
+        { path: 'cards',      component: CardsPage },
+        { path: 'modals',     component: ModalsPage },
+        { path: 'buttons',    component: ButtonsPage },
+        { path: 'typography', component: TypographyPage },
+      ],
+    },
+  ],
 })
 
 export default router
