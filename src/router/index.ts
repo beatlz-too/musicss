@@ -13,6 +13,7 @@ import ModalsPage from '@/pages/ModalsPage.vue'
 import ButtonsPage from '@/pages/ButtonsPage.vue'
 import TypographyPage from '@/pages/TypographyPage.vue'
 import WackyTextPage from '@/pages/WackyTextPage.vue'
+import MusicBoxPage from '@/pages/MusicBoxPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -49,6 +50,7 @@ const router = createRouter({
         { path: 'buttons',    component: ButtonsPage },
         { path: 'typography', component: TypographyPage },
         { path: 'wacky-text', component: WackyTextPage },
+        { path: 'music-box',  component: MusicBoxPage },
       ],
     },
   ],

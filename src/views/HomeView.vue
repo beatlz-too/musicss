@@ -1,7 +1,7 @@
 <template>
   <div class="grid mt-4">
     <div class="grid-col-12 hero">
-      <wacky-text>musicss.ui</wacky-text>
+      <wacky-text>musicss.ui ♫</wacky-text>
       <p class="hero__desc mt-2">
         A CSS component library with the sole intention of being fun and goofy.
         <br /><br />

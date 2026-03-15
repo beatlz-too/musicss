@@ -19,13 +19,40 @@ export interface ChimeSettings {
   fx?: FX[]
 }
 
-// ── Shared AudioContext ────────────────────────────────────────────────────
+// ── Shared AudioContext + master bus ───────────────────────────────────────
 
-let audioCtx: AudioContext | null = null
+let audioCtx:  AudioContext | null = null
+let masterBus: GainNode     | null = null
 
 function getAudioContext(): AudioContext {
   if (!audioCtx) audioCtx = new AudioContext()
   return audioCtx
+}
+
+/**
+ * Single shared output bus: GainNode → hard limiter → destination.
+ * All voices route here so the limiter sees the full summed signal,
+ * preventing clipping when many notes fire simultaneously.
+ */
+function getMasterBus(ctx: AudioContext): GainNode {
+  if (masterBus) return masterBus
+
+  const gain = ctx.createGain()
+  gain.gain.value = 0.85 // a little headroom before the limiter
+
+  // Brick-wall limiter: threshold just below 0 dBFS, ratio 20:1, instant attack.
+  const limiter = ctx.createDynamicsCompressor()
+  limiter.threshold.value = -3
+  limiter.knee.value      = 0
+  limiter.ratio.value     = 20
+  limiter.attack.value    = 0.001
+  limiter.release.value   = 0.1
+
+  gain.connect(limiter)
+  limiter.connect(ctx.destination)
+
+  masterBus = gain
+  return masterBus
 }
 
 // ── Composable ─────────────────────────────────────────────────────────────
@@ -44,20 +71,10 @@ export function useChime() {
    */
   function create(settings: ChimeSettings): () => void {
     let fxChains: FXChain[] | null = null
-    let compressor: DynamicsCompressorNode | null = null
 
     function ensureGraph() {
       if (fxChains) return
       const ctx = getAudioContext()
-
-      compressor = ctx.createDynamicsCompressor()
-      compressor.threshold.value = -18
-      compressor.knee.value      = 3
-      compressor.ratio.value     = 16
-      compressor.attack.value    = 0.001
-      compressor.release.value   = 0.1
-      compressor.connect(ctx.destination)
-
       fxChains = (settings.fx ?? []).map(fx => buildFXNode(ctx, fx))
     }
 
@@ -65,18 +82,19 @@ export function useChime() {
       ensureGraph()
 
       const ctx      = getAudioContext()
+      const bus      = getMasterBus(ctx)
       const duration = settings.duration ?? 0.8
       const attack   = settings.attack   ?? 0.02
       const level    = settings.level    ?? 0.2
       const now      = ctx.currentTime
 
-      // A fresh dry gain + oscillator each play; FX chain and compressor are reused.
+      // Fresh oscillator + dry gain each play; FX chains and master bus are reused.
       const dryGain = ctx.createGain()
-      dryGain.connect(compressor!)
+      dryGain.connect(bus)
 
       for (const chain of fxChains!) {
         dryGain.connect(chain.input)
-        chain.output.connect(compressor!)
+        chain.output.connect(bus)
       }
 
       const osc = ctx.createOscillator()

@@ -18,10 +18,7 @@
       </magic>
     </div>
 
-    <mu-code-block :content="docs" />
-
-    <h2 class="mt-4">Effects (FX)</h2>
-    <mu-code-block :content="fxDocs" />
+    <h2 class="mt-4 color-secondary">Effects (FX)</h2>
 
     <div class="fx-demos mt-2">
       <magic
@@ -36,6 +33,10 @@
         </div>
       </magic>
     </div>
+
+    <mu-code-block :content="fxDocs" />
+
+    <mu-code-block :content="docs" />
   </div>
 </template>
 
@@ -53,8 +54,11 @@ const { scale } = useConfig()
 const { create } = useChime()
 
 // One preloaded play fn per scale degree — FX graph built lazily on first click.
-const notePlays = scale.map(note =>
-  create({ note: parseFloat(note.freq), fx: [delay({ time: 0.375, feedback: 0.22, level: 0.22 })] }),
+const notePlays = scale.map((note) =>
+  create({
+    note: parseFloat(note.freq),
+    fx: [delay({ time: 0.375, feedback: 0.22, level: 0.22 })],
+  }),
 )
 
 // ── FX demos ──────────────────────────────────────────────────────────────
@@ -63,51 +67,48 @@ const ROOT = getOctave({ note: Scale[1], octave: 1 }) // B4 — 493.88 Hz
 
 const fxDemos = [
   {
-    label:  'Dry',
+    label: 'Dry',
     detail: ['no fx', 'clean sine tone'],
-    play:   create({ note: ROOT }),
+    play: create({ note: ROOT }),
   },
   {
-    label:  'Delay',
+    label: 'Delay',
     detail: ['time: 0.375s', 'feedback: 0.35', 'level: 0.4'],
-    play:   create({
+    play: create({
       note: ROOT,
-      fx:   [delay({ time: 0.375, feedback: 0.35, level: 0.4 })],
+      fx: [delay({ time: 0.375, feedback: 0.35, level: 0.4 })],
     }),
   },
   {
-    label:  'Reverb',
+    label: 'Reverb',
     detail: ['size: 2.5s', 'level: 0.5'],
-    play:   create({
+    play: create({
       note: ROOT,
-      fx:   [reverb({ size: 2.5, level: 0.5 })],
+      fx: [reverb({ size: 2.5, level: 0.5 })],
     }),
   },
   {
-    label:  'Delay + Reverb',
+    label: 'Delay + Reverb',
     detail: ['delay 0.375s / 0.25fb', 'reverb 1.8s / 0.35'],
-    play:   create({
+    play: create({
       note: ROOT,
-      fx:   [
-        delay({ time: 0.375, feedback: 0.25, level: 0.25 }),
-        reverb({ size: 1.8,  level: 0.35 }),
-      ],
+      fx: [delay({ time: 0.375, feedback: 0.25, level: 0.25 }), reverb({ size: 1.8, level: 0.35 })],
     }),
   },
   {
-    label:  'Panned delay',
+    label: 'Panned delay',
     detail: ['time: 0.5s', 'feedback: 0.3', 'pan: 0.7 right'],
-    play:   create({
+    play: create({
       note: ROOT,
-      fx:   [delay({ time: 0.5, feedback: 0.3, level: 0.5, pan: 0.7 })],
+      fx: [delay({ time: 0.5, feedback: 0.3, level: 0.5, pan: 0.7 })],
     }),
   },
   {
-    label:  'Long room',
+    label: 'Long room',
     detail: ['size: 5s', 'level: 0.35', 'pan: -0.4 left'],
-    play:   create({
+    play: create({
       note: ROOT,
-      fx:   [reverb({ size: 5, level: 0.35, pan: -0.4 })],
+      fx: [reverb({ size: 5, level: 0.35, pan: -0.4 })],
     }),
   },
 ]
@@ -294,14 +295,6 @@ to A#4, so \`octave: 1\` is the most natural register for mid-range passing tone
   font-size: 0.65rem;
   color: var(--color-light);
   opacity: 0.5;
-}
-
-h2 {
-  font-family: var(--font-special);
-  font-size: 1.5rem;
-  color: var(--color-light);
-  font-weight: 400;
-  margin: 0;
 }
 
 .fx-demos {

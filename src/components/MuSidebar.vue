@@ -52,6 +52,7 @@ const componentItems = [
   { label: 'Buttons',    path: '/components/buttons' },
   { label: 'Typography', path: '/components/typography' },
   { label: 'Wacky Text', path: '/components/wacky-text' },
+  { label: 'Music Box',  path: '/components/music-box' },
 ]
 </script>
 
