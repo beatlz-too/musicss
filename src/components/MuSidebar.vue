@@ -5,9 +5,20 @@
     </div>
 
     <div class="mu-sidebar__nav">
-      <p class="mu-sidebar__section-label">Components</p>
+      <p class="mu-sidebar__section-label">Settings</p>
       <router-link
-        v-for="item in navItems"
+        v-for="item in settingsItems"
+        :key="item.path"
+        :to="item.path"
+        class="mu-sidebar__link"
+        active-class="is-active"
+      >
+        {{ item.label }}
+      </router-link>
+
+      <p class="mu-sidebar__section-label mt-3">Components</p>
+      <router-link
+        v-for="item in componentItems"
         :key="item.path"
         :to="item.path"
         class="mu-sidebar__link"
@@ -26,13 +37,21 @@
 </template>
 
 <script setup lang="ts">
-const navItems = [
+const settingsItems = [
+  { label: 'Quick start', path: '/settings/quick-start' },
+  { label: 'Colors',      path: '/settings/colors' },
+  { label: 'Music',       path: '/settings/music' },
+  { label: 'Fonts',       path: '/settings/fonts' },
+]
+
+const componentItems = [
   { label: 'Grid',       path: '/components/grid' },
   { label: 'Magic',      path: '/components/magic' },
   { label: 'Cards',      path: '/components/cards' },
   { label: 'Modals',     path: '/components/modals' },
   { label: 'Buttons',    path: '/components/buttons' },
   { label: 'Typography', path: '/components/typography' },
+  { label: 'Wacky Text', path: '/components/wacky-text' },
 ]
 </script>
 

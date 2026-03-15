@@ -1,5 +1,10 @@
 <template>
-  <button class="mu-button" :class="{ 'is-rainbow': isRainbow, 'is-dark': isDark }" :style="style" @click="onClick">
+  <button
+    class="mu-button"
+    :class="{ 'is-rainbow': isRainbow, 'is-dark': isDark }"
+    :style="style"
+    @click="onClick"
+  >
     <span class="mu-button__label"><slot /></span>
   </button>
 </template>
@@ -43,7 +48,7 @@ function onClick() {
   }, CHIME_DURATION_MS)
 }
 
-const lightColors = [ColorPalette.Light, ColorPalette.Success, ColorPalette.Warning]
+const lightColors = [ColorPalette.Light, ColorPalette.Success, ColorPalette.Secondary]
 
 const fontColor = lightColors.includes(props.color) ? ColorPalette.Dark : ColorPalette.Light
 
@@ -111,16 +116,22 @@ const isDark = computed(() => props.color === ColorPalette.Dark)
     linear-gradient(90deg, #b574f2, #119da4, #b5f44a, #f4d35e, #ca054d, #b574f2, #119da4);
   background-clip: padding-box, border-box;
   background-origin: padding-box, border-box;
-  background-size: auto, 300% 100%;
+  background-size:
+    auto,
+    300% 100%;
   animation: rainbow-border 1.5s ease-out forwards;
 }
 
 @keyframes rainbow-border {
   0% {
-    background-position: 0 0, 0% 0%;
+    background-position:
+      0 0,
+      0% 0%;
   }
   100% {
-    background-position: 0 0, 100% 0%;
+    background-position:
+      0 0,
+      100% 0%;
   }
 }
 

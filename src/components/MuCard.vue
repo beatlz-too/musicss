@@ -11,7 +11,7 @@
 
       <div class="mu-card-content">
         <div v-if="props.topic" class="mu-card-topic">
-          <bouncy-text
+          <wacky-text
             :style="{
               fontSize: '1rem',
               fontFamily: 'var(--font-main)',
@@ -21,7 +21,7 @@
             :magic="props.magic"
           >
             {{ props.topic }}
-          </bouncy-text>
+          </wacky-text>
         </div>
 
         <div class="mu-card-body" style="align-content: center">
@@ -57,7 +57,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ColorPalette, Sizes } from '@/config'
-import BouncyText from './BouncyText.vue'
+import WackyText from './WackyText.vue'
 import MuButton from './MuButton.vue'
 
 const props = defineProps<{ topic?: string; size?: string | number; magic?: boolean }>()

@@ -1,13 +1,13 @@
 :root {
   /* Colors */
-  --color-background: #111111;
+  --color-background: #222;
   --color-dark: #16141c;
   --color-light: #dbdbdb;
   --color-primary: #b574f2;
-  --color-secondary: #119da4;
+  --color-secondary: #f4d35e;
   --color-success: #b5f44a;
   --color-danger: #ca054d;
-  --color-warning: #f4d35e;
+  --color-warning: #ea9010;
   /* Fonts */
   --font-special: 'Jersey 25', sans-serif;
   --font-main: 'Space Mono', monospace;

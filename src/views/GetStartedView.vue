@@ -1,9 +1,7 @@
 <template>
-  <div class="grid mt-3">
-    <div class="grid-col-12">
-      <h1>Get started</h1>
-      <mu-code-block :content="installDocs" />
-    </div>
+  <div class="page">
+    <h1>Get started</h1>
+    <mu-code-block :content="installDocs" />
   </div>
 </template>
 
@@ -49,3 +47,9 @@ bun run scale C major
 \`\`\`
 `
 </script>
+
+<style scoped>
+.page {
+  padding: 1.5rem 0.5rem 3rem;
+}
+</style>

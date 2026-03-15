@@ -1,7 +1,7 @@
 <template>
   <div class="grid mt-4">
     <div class="grid-col-12 hero">
-      <bouncy-text>musicss.ui</bouncy-text>
+      <wacky-text>musicss.ui</wacky-text>
       <p class="hero__desc mt-2">
         A CSS component library with the sole intention of being fun and goofy.
         <br /><br />
@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import BouncyText from '@/components/BouncyText.vue'
+import WackyText from '@/components/WackyText.vue'
 import MuButton from '@/components/MuButton.vue'
 import { ColorPalette } from '@/config'
 </script>

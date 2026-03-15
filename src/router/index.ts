@@ -2,12 +2,17 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import GetStartedView from '@/views/GetStartedView.vue'
 import ComponentsLayout from '@/views/ComponentsLayout.vue'
+import QuickStartPage from '@/pages/settings/QuickStartPage.vue'
+import ColorsPage from '@/pages/settings/ColorsPage.vue'
+import MusicPage from '@/pages/settings/MusicPage.vue'
+import FontsPage from '@/pages/settings/FontsPage.vue'
 import GridPage from '@/pages/GridPage.vue'
 import MagicPage from '@/pages/MagicPage.vue'
 import CardsPage from '@/pages/CardsPage.vue'
 import ModalsPage from '@/pages/ModalsPage.vue'
 import ButtonsPage from '@/pages/ButtonsPage.vue'
 import TypographyPage from '@/pages/TypographyPage.vue'
+import WackyTextPage from '@/pages/WackyTextPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -18,7 +23,19 @@ const router = createRouter({
     },
     {
       path: '/get-started',
-      component: GetStartedView,
+      component: ComponentsLayout,
+      children: [{ path: '', component: GetStartedView }],
+    },
+    {
+      path: '/settings',
+      component: ComponentsLayout,
+      redirect: '/settings/quick-start',
+      children: [
+        { path: 'quick-start', component: QuickStartPage },
+        { path: 'colors',      component: ColorsPage },
+        { path: 'music',       component: MusicPage },
+        { path: 'fonts',       component: FontsPage },
+      ],
     },
     {
       path: '/components',
@@ -31,6 +48,7 @@ const router = createRouter({
         { path: 'modals',     component: ModalsPage },
         { path: 'buttons',    component: ButtonsPage },
         { path: 'typography', component: TypographyPage },
+        { path: 'wacky-text', component: WackyTextPage },
       ],
     },
   ],

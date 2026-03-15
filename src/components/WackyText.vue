@@ -1,17 +1,17 @@
 <template>
   <div
-    class="bouncy-container"
+    class="wacky-container"
     :class="{ 'is-not-magic': props.magic }"
     :style="{ minHeight: props.style?.fontSize }"
     @mouseenter="onMouseEnter"
     @mouseleave="onMouseLeave"
   >
-    <div class="bouncy" :style="props.style">
+    <div class="wacky" :style="props.style">
       <slot />
     </div>
     <div
       v-for="(color, key) in activeColors"
-      class="bouncy"
+      class="wacky"
       :ref="getBouncyKey(key.toString())"
       :style="{
         ...props.style,
@@ -94,17 +94,17 @@ setInterval(() => updateWordsValues(), 2 * props.freq)
 </script>
 
 <style scoped>
-.bouncy-container {
+.wacky-container {
   display: block;
   position: relative;
   min-height: 5em;
 }
 
-.bouncy-container.is-not-magic {
+.wacky-container.is-not-magic {
   cursor: pointer;
 }
 
-.bouncy {
+.wacky {
   display: block;
   position: absolute;
   font-family: 'Jersey 25', sans-serif;
