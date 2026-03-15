@@ -4,11 +4,14 @@
       <!-- Intro panel — fills the visible container width -->
       <div class="music-box__intro" ref="introRef">
         <div class="music-box__intro__text">
-          <wacky-text :style="{ fontSize: '1.5rem' }">Scroll right to play</wacky-text>
+          <wacky-text v-if="!isReady">Click to load music box</wacky-text>
+          <wacky-text v-else>Scroll right to play →</wacky-text>
         </div>
-        <mu-button :size="Sizes.SM" :color="color" @click="toggleAutoPlay">
-          {{ isAutoPlaying ? 'Stop' : 'Auto-play' }}
-        </mu-button>
+        <div style="width: 7rem">
+          <mu-button :color="color" @click="handleButtonClick">
+            {{ !isReady ? 'Load music' : isAutoPlaying ? 'Stop' : 'Auto-play' }}
+          </mu-button>
+        </div>
       </div>
 
       <!-- Piano roll -->
@@ -51,30 +54,29 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
-import { ColorPalette, Sizes } from '@/config'
+import { ColorPalette } from '@/config'
 import { useChime } from '@/composables/useChime'
 import type { ChimeSettings } from '@/composables/useChime'
 import { NOTES, getOctave } from '@/utils/notes'
+import type { NoteName } from '@/utils/notes'
 import MuButton from './MuButton.vue'
 import MuNoteCell from './MuNoteCell.vue'
 import WackyText from './WackyText.vue'
 
 // ── Constants ───────────────────────────────────────────────────────────────
 
-let COLUMN_WIDTH = 64 // px per beat column — updated from DOM in onMounted
 const BEAT_MS = 600 // ms per beat at auto-play
 
 // ── Pitch row definitions (B5 → C3, high to low) ────────────────────────────
 
-const CHROMATIC_DESC = ['B', 'As', 'A', 'Gs', 'G', 'Fs', 'F', 'E', 'Ds', 'D', 'Cs', 'C'] as const
-type CName = (typeof CHROMATIC_DESC)[number]
-const NATURALS = new Set<CName>(['C', 'D', 'E', 'F', 'G', 'A', 'B'])
+const CHROMATIC_HIGH_TO_LOW = (Object.keys(NOTES) as NoteName[]).slice().reverse()
+const NATURALS = new Set(CHROMATIC_HIGH_TO_LOW.filter((n) => !n.includes('s')))
 
 const pitchRows = ([2, 1, 0] as const).flatMap((shift) =>
-  CHROMATIC_DESC.map((name) => ({
+  CHROMATIC_HIGH_TO_LOW.map((name) => ({
     name,
     displayOctave: 3 + shift,
-    freq: getOctave({ note: NOTES[name as keyof typeof NOTES], octave: shift }),
+    freq: getOctave({ note: NOTES[name], octave: shift }),
     natural: NATURALS.has(name),
   })),
 )
@@ -109,12 +111,13 @@ const boxRef = ref<HTMLElement | null>(null)
 const introRef = ref<HTMLElement | null>(null)
 const pulsedCol = ref(-1)
 const isAutoPlaying = ref(false)
+const isReady = ref(false)
 
 let columnPlays: ((() => void) | null)[] = []
 let pitchRowPlays: (() => void)[] = []
+let chimeCreate: ((s: ChimeSettings) => () => void) | null = null
 let observer: IntersectionObserver | null = null
-let autoPlayTimer: number | null = null
-let autoPlayBeat = 0
+let autoPlayRaf: number | null = null
 
 const recentlyTriggered = new Set<number>()
 
@@ -123,18 +126,16 @@ const recentlyTriggered = new Set<number>()
 onMounted(() => {
   const boxEl = boxRef.value!
 
-  // Read actual column width from DOM (4rem in CSS)
-  const firstCol = boxEl.querySelector<HTMLElement>('[data-col]')
-  if (firstCol) COLUMN_WIDTH = firstCol.offsetWidth
-
   // Stretch intro panel to match visible container
   if (introRef.value) introRef.value.style.minWidth = `${boxEl.clientWidth}px`
+})
 
-  // Compile play functions (AudioContext is lazy — safe here)
+function setupObserver() {
+  const boxEl = boxRef.value!
   const { create } = useChime()
 
+  chimeCreate = create
   columnPlays = props.score.map((beat) => (beat ? create(beat) : null))
-
   pitchRowPlays = pitchRows.map((row) => create({ note: row.freq, duration: 0.55, level: 0.12 }))
 
   // 1px trigger zone at the right edge — fires exactly when a column's
@@ -153,11 +154,11 @@ onMounted(() => {
   )
 
   boxEl.querySelectorAll<HTMLElement>('[data-col]').forEach((el) => observer!.observe(el))
-})
+}
 
 onUnmounted(() => {
   observer?.disconnect()
-  if (autoPlayTimer !== null) clearInterval(autoPlayTimer)
+  if (autoPlayRaf !== null) cancelAnimationFrame(autoPlayRaf)
 })
 
 // ── Playback ─────────────────────────────────────────────────────────────────
@@ -178,7 +179,44 @@ function triggerColumn(col: number) {
 
 function toggleCell(col: number, rowIdx: number, val: boolean) {
   const row = activeGrid[col]
-  if (row !== undefined) row[rowIdx] = val
+  if (row === undefined) return
+
+  row[rowIdx] = val
+
+  // Recompile column play function — collect ALL active rows so chords work
+  if (chimeCreate !== null) {
+    const activeIndices = row.reduce<number[]>((acc, v, i) => (v ? [...acc, i] : acc), [])
+    if (activeIndices.length === 0) {
+      columnPlays[col] = null
+    } else {
+      const plays = activeIndices.map((idx) => {
+        const pitchRow = pitchRows[idx]!
+        const original = props.score[col]
+        return chimeCreate!(
+          original
+            ? { ...original, note: pitchRow.freq }
+            : { note: pitchRow.freq, duration: 0.55, level: 0.12 },
+        )
+      })
+      columnPlays[col] = () => plays.forEach((p) => p())
+    }
+  }
+}
+
+function handleButtonClick() {
+  if (!isReady.value) {
+    loadMusicBox()
+  } else {
+    toggleAutoPlay()
+  }
+}
+
+function loadMusicBox() {
+  setupObserver()
+  // Play a C4 chime as the "ready" confirmation sound
+  const c4Idx = pitchRows.findIndex((r) => r.name === 'C' && r.displayOctave === 4)
+  pitchRowPlays[c4Idx]?.()
+  isReady.value = true
 }
 
 function toggleAutoPlay() {
@@ -187,38 +225,52 @@ function toggleAutoPlay() {
 
 function startAutoPlay() {
   isAutoPlaying.value = true
-  autoPlayBeat = 0
 
   const boxEl = boxRef.value!
+  const firstColEl = boxEl.querySelector<HTMLElement>('[data-col="0"]')
+  const colWidth = firstColEl?.offsetWidth ?? 64
+  const pxPerMs = colWidth / BEAT_MS
 
-  autoPlayTimer = window.setInterval(() => {
-    if (autoPlayBeat >= props.score.length) {
+  const startScroll = boxEl.scrollLeft
+  const lastColEl = boxEl.querySelector<HTMLElement>(`[data-col="${props.score.length - 1}"]`)
+  const lastColLeft = lastColEl
+    ? boxEl.scrollLeft + lastColEl.getBoundingClientRect().left - boxEl.getBoundingClientRect().left
+    : (props.score.length - 1) * colWidth
+  // Stop once the last column's left edge has passed the right boundary
+  const targetScroll = lastColLeft - boxEl.clientWidth + colWidth
+
+  let startTime: number | null = null
+
+  function frame(now: number) {
+    if (!isAutoPlaying.value) return
+    if (startTime === null) startTime = now
+
+    const newScroll = startScroll + (now - startTime) * pxPerMs
+    if (newScroll >= targetScroll) {
+      boxEl.scrollLeft = targetScroll
       stopAutoPlay()
       return
     }
 
-    triggerColumn(autoPlayBeat)
+    boxEl.scrollLeft = newScroll
+    autoPlayRaf = requestAnimationFrame(frame)
+  }
 
-    // Scroll so the current beat's left edge lands on the right boundary
-    // (same position the IntersectionObserver would fire at)
-    const targetScroll = autoPlayBeat * COLUMN_WIDTH
-    boxEl.scrollTo({ left: targetScroll, behavior: 'smooth' })
-
-    autoPlayBeat++
-  }, BEAT_MS)
+  autoPlayRaf = requestAnimationFrame(frame)
 }
 
 function stopAutoPlay() {
   isAutoPlaying.value = false
-  if (autoPlayTimer !== null) {
-    clearInterval(autoPlayTimer)
-    autoPlayTimer = null
+  if (autoPlayRaf !== null) {
+    cancelAnimationFrame(autoPlayRaf)
+    autoPlayRaf = null
   }
 }
 </script>
 
 <style scoped>
 .music-box {
+  --row-height: 1rem;
   width: min(56rem, 100%);
   overflow-x: auto;
   background: var(--color-dark);
@@ -258,20 +310,10 @@ function stopAutoPlay() {
   min-height: 1.5rem;
 }
 
-/* Center each absolutely-positioned WackyText layer within the stretched container */
-.music-box__intro__text :deep(.wacky-container) {
-  width: 100%;
-}
-
 .music-box__intro__text :deep(.wacky) {
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-}
-
-.music-box__intro :deep(.mu-button) {
-  width: 3rem;
-  min-width: 0;
 }
 
 /* ── Piano roll ───────────────────────────────────────────────────────────── */
@@ -293,7 +335,7 @@ function stopAutoPlay() {
 }
 
 .pitch-key {
-  height: 2rem;
+  height: var(--row-height);
   background: rgba(255, 255, 255, 0.04);
   box-sizing: border-box;
 }

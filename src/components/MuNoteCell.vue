@@ -32,7 +32,7 @@ function handleClick() {
 <style scoped>
 .note-cell {
   width: 100%;
-  height: 1rem;
+  height: var(--row-height);
   background: rgba(255, 255, 255, 0.03);
   box-sizing: border-box;
   cursor: pointer;
